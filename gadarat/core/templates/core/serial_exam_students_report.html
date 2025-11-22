@@ -1,0 +1,45 @@
+<form method="get" class="row gx-2 gy-1 mb-3">
+    <div class="col">
+        <label>الوحدة:</label>
+        <select name="unit" class="form-select">
+            <option value="">اختر الوحدة</option>
+            {% for unit in units %}
+            <option value="{{ unit.id }}" {% if unit.id|stringformat:"s" == selected_unit %}selected{% endif %}>{{ unit.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col">
+        <label>رقم الامتحان:</label>
+        <input type="number" name="serial_number" class="form-control" min="1" value="{{ selected_serial|default_if_none:'' }}" placeholder="رقم التسلسل">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">عرض النتائج</button>
+    </div>
+</form>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>اسم الطالب</th>
+            <th>الكود</th>
+            <th>نوع الفرصة</th>
+            <th>تاريخ الامتحان</th>
+            <th>نوع الامتحان</th>
+            <th>النتيجة</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in results %}
+        <tr>
+            <td>{{ r.student.name }}</td>
+            <td>{{ r.student.code }}</td>
+            <td>{{ r.exam.get_opportunity_display }}</td>
+            <td>{{ r.exam.date }}</td>
+            <td>{{ r.exam.get_exam_type_display }}</td>
+            <td>{{ r.get_result_display }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">لا توجد نتائج بهذا الرقم في الوحدة المحددة.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>

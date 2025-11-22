@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>اختيار الفصل لإدخال الحضور</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+{% include "core/includes/header.html" %}
+<div class="container mt-5">
+    <h2 class="mb-4">اختيار الفصل لإدخال الحضور</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="classroom_id" class="form-label">اختر الفصل</label>
+            <select name="classroom_id" id="classroom_id" class="form-select" required>
+                <option value="">-- اختر الفصل --</option>
+                {% for c in classrooms %}
+                    <option value="{{ c.id }}">{{ c.name }} ({{ c.year }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">التالي</button>
+    </form>
+</div>
+</body>
+</html>

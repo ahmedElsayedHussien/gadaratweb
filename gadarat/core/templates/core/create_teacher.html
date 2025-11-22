@@ -1,0 +1,31 @@
+{% load crispy_forms_tags %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>إضافة مدرس جديد</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+{% include "core/includes/header.html" %}
+<div class="container mt-5">
+    <div class="card">
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+        <div class="card-header bg-dark text-white">إضافة مدرس جديد</div>
+        <div class="card-body">
+            <form method="post">
+            
+                {% csrf_token %}
+                {{ form|crispy }}
+                <button type="submit" class="btn btn-primary">حفظ</button>
+                <a href="{% url 'teacher_list' %}" class="btn btn-secondary">كل المدرسين</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

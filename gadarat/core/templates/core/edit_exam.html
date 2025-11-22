@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تعديل الامتحان</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+</head>
+<body>
+{% include "core/includes/header.html" %}
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header bg-info text-white">تعديل بيانات الامتحان</div>
+        <div class="card-body">
+            <form method="post">
+                {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="mb-1 fw-bold">الوحدة الدراسية</label>
+                    <select name="unit" id="unit-select" class="form-select" required>
+                        <option value="">اختر الوحدة</option>
+                        {% for unit in units %}
+                            <option value="{{ unit.id }}"
+                                {% if exam.unit.id == unit.id %}selected{% endif %}>
+                                {{ unit.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="mb-1 fw-bold">المدرس</label>
+                    <select name="teacher" id="teacher-select" class="form-select" required>
+                        <option value="">اختر المدرس</option>
+                        {# سيتم تعبئتها ديناميكياً #}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="mb-1 fw-bold">الفصل الدراسي</label>
+                    <select name="classroom" id="classroom-select" class="form-select" required>
+                        <option value="">اختر الفصل</option>
+                        {# سيتم تعبئتها ديناميكياً #}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="mb-1 fw-bold">نوع الامتحان</label>
+                    {{ form.exam_type }}
+                </div>
+                <div class="mb-3">
+                    <label class="mb-1 fw-bold">تاريخ الامتحان</label>
+                    {{ form.date }}
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+                <a class="btn btn-secondary" href="{% url 'exam_list' %}">رجوع لكل الامتحانات</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// تعبئة الخيارات عند تحميل الصفحة وكذلك عند تغيير الوحدة
+function fillRelated(unitId, teacherId, classroomId) {
+    let teacherSelect = document.getElementById("teacher-select");
+    let classSelect = document.getElementById("classroom-select");
+
+    teacherSelect.innerHTML = '<option value="">انتظر...</option>';
+    classSelect.innerHTML = '<option value="">انتظر...</option>';
+
+    if (!unitId) {
+        teacherSelect.innerHTML = '<option value="">اختر المدرس</option>';
+        classSelect.innerHTML = '<option value="">اختر الفصل</option>';
+        return;
+    }
+
+    fetch("{% url 'get_unit_related' %}?unit_id=" + unitId)
+        .then(resp => resp.json())
+        .then(data => {
+            if (data.teachers.length) {
+                teacherSelect.innerHTML = '<option value="">اختر المدرس</option>';
+                data.teachers.forEach(t => {
+                    teacherSelect.innerHTML += `<option value="${t.id}" ${t.id == teacherId ? "selected" : ""}>${t.name}</option>`;
+                });
+            } else {
+                teacherSelect.innerHTML = '<option value="">لا يوجد مدرسين</option>';
+            }
+
+            if (data.classrooms.length) {
+                classSelect.innerHTML = '<option value="">اختر الفصل</option>';
+                data.classrooms.forEach(c => {
+                    classSelect.innerHTML += `<option value="${c.id}" ${c.id == classroomId ? "selected" : ""}>${c.name} (${c.year})</option>`;
+                });
+            } else {
+                classSelect.innerHTML = '<option value="">لا يوجد فصول</option>';
+            }
+        });
+}
+
+let unitSelect = document.getElementById("unit-select");
+let teacherSelect = document.getElementById("teacher-select");
+let classSelect = document.getElementById("classroom-select");
+
+// عند تغيير الوحدة
+unitSelect.addEventListener("change", function() {
+    fillRelated(this.value, null, null);
+});
+
+// عند التحميل، املأ الخيارات المختارة مع القيم الأصلية
+document.addEventListener("DOMContentLoaded", function(){
+    let selectedUnit = unitSelect.value;
+    let selectedTeacher = "{{ exam.teacher.id|default:'' }}";
+    let selectedClassroom = "{{ exam.classroom.id|default:'' }}";
+    fillRelated(selectedUnit, selectedTeacher, selectedClassroom);
+});
+</script>
+</body>
+</html>

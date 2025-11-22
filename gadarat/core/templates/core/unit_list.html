@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+
+<head>
+    <meta charset="UTF-8">
+    <title>قائمة الوحدات</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+{% include "core/includes/header.html" %}
+    <div class="container mt-5">
+        <h2>قائمة الوحدات</h2>
+        <a href="{% url 'create_unit' %}" class="btn btn-success mb-2">إضافة وحدة جديدة</a>
+        <table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>اسم الوحدة</th>
+            <th>الفصول المرتبطة</th>
+            <th>المدرسين</th>
+            <th>تعديل</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for unit in units %}
+        <tr>
+            <td>{{ unit.name }}</td>
+            <td>
+                {% for c in unit.classrooms.all %}
+                <span class="badge bg-info">{{ c.name }} ({{ c.year }})</span>
+                {% endfor %}
+            </td>
+            <td>
+                {% for t in unit.teachers.all %}
+                <span class="badge bg-warning text-dark">{{ t.name }}</span>
+                {% endfor %}
+            </td>
+            <td>
+                <a href="{% url 'edit_unit' unit.pk %}" class="btn btn-warning btn-sm">تعديل</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">لا توجد وحدات.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,158 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>إدخال نتائج الامتحان - {{ classroom.name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <style>
+        .absent-row { background-color: #ffeaea; }
+    </style>
+    <script>
+        // جافاسكريبت لتغيير بطاقة الامتحان عند الإختيار
+        function updateExamInfo() {
+            var examSelect = document.getElementById("exam-select");
+            var selectedOption = examSelect.options[examSelect.selectedIndex];
+            var examInfo = selectedOption.getAttribute('data-info');
+            document.getElementById("exam-info").innerHTML = examInfo || "";
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+            var examSelect = document.getElementById("exam-select");
+            if (examSelect) {
+                examSelect.addEventListener("change", updateExamInfo);
+                updateExamInfo();
+            }
+        });
+    </script>
+</head>
+<body>
+{% include "core/includes/header.html" %}
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            إدخال نتائج الامتحان — {{ classroom.name }}
+        </div>
+        <div class="card-body">
+
+            {% if errors %}
+                <div class="alert alert-danger">
+                    <ul>
+                        {% for error in errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-3 row">
+                    <div class="col-md-12">
+                        <label class="fw-bold mb-1">الامتحان</label>
+                        <select name="exam" class="form-select" required id="exam-select">
+    <option value="">اختر الامتحان</option>
+    {% for exam in exams %}
+        <option value="{{ exam.id }}"
+            data-info="<b>الوحدة:</b> {{ exam.unit.name }}  |  <b>رقم الامتحان:</b> {{ exam.serial_number }}  |  <b>نوع الامتحان:</b> {{ exam.get_exam_type_display }}  |  <b>الفرصة:</b> {{ exam.get_opportunity_display }}  |  <b>تاريخ:</b> {{ exam.date|date:'Y-m-d' }}">
+            {{ exam.unit.name }} - رقم {{ exam.serial_number }} - {{ exam.get_exam_type_display }} - {{ exam.get_opportunity_display }} - {{ exam.date }}
+        </option>
+    {% endfor %}
+</select>
+
+                    </div>
+                </div>
+                
+                <div class="alert alert-info my-2" id="exam-info" style="min-height:42px;"></div>
+                <hr>
+
+                {% if students %}
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>اسم الطالب</th>
+                                <th>الكود</th>
+                                <th>الحالة</th>
+                                <th>النتيجة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table-body">
+                        {% for student in students %}
+                            <tr class="{% if student.id in absent_students %}absent-row{% endif %}">
+                                <td>{{ student.name }}</td>
+                                <td>{{ student.code }}</td>
+                                <td>
+                                    {% if student.id in absent_students %}
+                                        <span class="badge bg-danger">غائب (مسجل في الحضور)</span>
+                                    {% else %}
+                                        <span class="badge bg-success">حاضر</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if student.id in absent_students %}
+                                        <span class="text-danger">غائب</span>
+                                        <input type="hidden" name="result_{{ student.id }}" value="absent">
+                                    {% else %}
+                                        <select name="result_{{ student.id }}" class="form-select" required>
+                                            <option value="">اختر النتيجة</option>
+                                            {% for value, label in result_choices %}
+                                                <option value="{{ value }}">{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <div class="alert alert-info text-center my-4">
+                        لا يوجد طلاب مستحقين لهذه الفرصة (ربما اجتازوا الفرص السابقة أو لم يتم إدخال امتحان/فرصة/نتائج)!
+                    </div>
+                {% endif %}
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-success">حفظ جميع النتائج</button>
+                    <a href="{% url 'student_exam_result_list' %}" class="btn btn-secondary">عودة للقائمة</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+document.getElementById("exam-select").addEventListener("change", function() {
+    var examId = this.value;
+    var tableBody = document.getElementById("students-table-body");
+    tableBody.innerHTML = '<tr><td colspan="4">جاري التحميل...</td></tr>';
+    fetch("{% url 'get_eligible_students' %}?exam_id=" + examId)
+    .then(resp => resp.json())
+    .then(data => {
+        if (data.students.length) {
+            var rows = "";
+            data.students.forEach(function(st) {
+                rows += `<tr>
+                    <td>${st.name}</td>
+                    <td>${st.code}</td>
+                    <td><span class="badge bg-success">حاضر</span></td>
+                    <td>
+                        <select name="result_${st.id}" class="form-select" required>
+                            <option value="">اختر النتيجة</option>
+                            <option value="competent">جدير</option>
+                            <option value="not_competent">غير جدير</option>
+                            <option value="absent">غائب</option>
+                        </select>
+                    </td>
+                </tr>`;
+            });
+            tableBody.innerHTML = rows;
+        } else {
+            tableBody.innerHTML = '<tr><td colspan="4">لا يوجد طلاب مستحقين لهذه الفرصة.</td></tr>';
+        }
+    });
+});
+</script>
+
+</body>
+</html>

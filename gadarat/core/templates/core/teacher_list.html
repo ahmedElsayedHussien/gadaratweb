@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>قائمة المدرسين</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+</head>
+<body>
+{% include "core/includes/header.html" %}
+<div class="container mt-5">
+    <h2 class="mb-3">قائمة المدرسين</h2>
+    <a href="{% url 'create_teacher' %}" class="btn btn-dark mb-4">إضافة مدرس جديد</a>
+    <table class="table table-bordered align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>اسم المدرس</th>
+                <th>عدد الوحدات</th>
+                <th>الوحدات المرتبطة</th>
+               
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+    {% for teacher in teachers %}
+    <tr>
+        <td>{{ teacher.name }}</td>
+        <td>{{ teacher.units.count }}</td>
+        <td>
+            {% for unit in teacher.units.all %}
+                <span class="badge bg-primary mb-1">{{ unit.name }}</span>
+            {% endfor %}
+        </td>
+        
+        <td>
+            <a href="{% url 'edit_teacher' teacher.pk %}" class="btn btn-warning btn-sm">تعديل</a>
+            <a href="{% url 'delete_teacher' teacher.pk %}" class="btn btn-danger btn-sm"
+               onclick="return confirm('هل أنت متأكد من حذف هذا المدرس؟');">حذف</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5">لا يوجد مدرسين.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>قائمة نتائج الامتحانات</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+    {% include "core/includes/header.html" %}
+    <div class="container mt-5">
+        <form method="get" class="row gx-2 gy-1 align-items-end mb-3">
+            <div class="col">
+                <label>الوحدة:</label>
+                <select name="unit" class="form-select">
+                    <option value="">كل الوحدات</option>
+                    {% for unit in units %}
+                    <option value="{{ unit.id }}" {% if unit.id|stringformat:"s" == selected_unit %}selected{% endif %}>
+                        {{ unit.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col">
+                <label>المدرس:</label>
+                <select name="teacher" class="form-select">
+                    <option value="">كل المدرسين</option>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher.id }}"
+                        {% if teacher.id|stringformat:"s" == selected_teacher %}selected{% endif %}>{{ teacher.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col">
+                <label>الفصل:</label>
+                <select name="classroom" class="form-select">
+                    <option value="">كل الفصول</option>
+                    {% for c in classrooms %}
+                    <option value="{{ c.id }}" {% if c.id|stringformat:"s" == selected_classroom %}selected{% endif %}>
+                        {{ c.name }} ({{ c.year }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col">
+                <label>الطالب:</label>
+                <select name="student" class="form-select">
+                    <option value="">كل الطلاب</option>
+                    {% for student in students %}
+                    <option value="{{ student.id }}"
+                        {% if student.id|stringformat:"s" == selected_student %}selected{% endif %}>{{ student.name }}
+                        ({{ student.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <select name="exam" class="form-select">
+    <option value="">كل الامتحانات</option>
+    {% for exam in exams %}
+    <option value="{{ exam.id }}" {% if exam.id|stringformat:"s" == selected_exam %}selected{% endif %}>
+        رقم {{ exam.serial_number }} – {{ exam.unit.name }} – {{ exam.get_exam_type_display }} – {{ exam.get_opportunity_display }} – {{ exam.classroom.name }}
+    </option>
+    {% endfor %}
+</select>
+
+            <div class="col">
+    <label>رقم الامتحان:</label>
+    <input type="number" name="serial_number" class="form-control"
+           value="{{ selected_serial|default_if_none:'' }}" min="1" placeholder="مثلاً: 1 أو 2">
+</div>
+
+            <div class="col">
+                <label>الفرصة:</label>
+                <select name="opportunity" class="form-select">
+                    <option value="">كل الفرص</option>
+                    {% for value, label in opportunity_choices %}
+                    <option value="{{ value }}" {% if value == selected_opportunity %}selected{% endif %}>{{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col">
+                <label>النتيجة:</label>
+                <select name="result" class="form-select">
+                    <option value="">كل النتائج</option>
+                    {% for value, label in opportunity_choices %}
+                    <option value="{{ value }}" {% if value == selected_opportunity %}selected{% endif %}>{{ label }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">عرض</button>
+            </div>
+        </form>
+
+        <h2>قائمة نتائج الامتحانات</h2>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>الطالب</th>
+                    <th>الامتحان</th>
+                    <th>رقم الامتحان</th>
+
+                    <th>نوع الامتحان</th>
+                    <th>الوحدة</th>
+                    <th>الفرصة</th>
+                    <th>النتيجة</th>
+                    <th>تاريخ الامتحان</th>
+                    <th>إدارة النتائج</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results %}
+                <tr>
+                    <td>{{ r.student.name }}</td>
+                    <td>{{ r.exam }}</td>
+                    <td>{{ r.exam.serial_number }}</td>
+
+                    <td>{{ r.exam.get_exam_type_display }}</td>
+                    <td>{{ r.exam.unit.name }}</td>
+                    <td>{{ r.exam.get_opportunity_display }}</td>
+
+                    <td>{{ r.get_result_display }}</td>
+                    <td>{{ r.date }}</td>
+                    <td>
+                        <a href="{% url 'edit_student_exam_results_bulk' r.exam.classroom.id r.exam.id r.exam.opportunity %}"
+                            ...>
+
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">لا توجد نتائج.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+
+</html>

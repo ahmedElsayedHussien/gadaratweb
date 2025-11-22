@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>كشف مستحقي الفرصة الثانية لكل امتحان</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
+            padding: 22px;
+        }
+
+        .section-title {
+            background: #e9ecef;
+            border-radius: 10px 10px 0 0;
+            font-size: 1.15rem;
+            font-weight: bold;
+            padding: 12px 18px;
+            margin-bottom: 16px;
+        }
+
+        .exam-card {
+            background: #fcfcfd;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 16px 18px;
+        }
+
+        .exam-title {
+            font-weight: bold;
+            color: #198754;
+        }
+    </style>
+</head>
+
+<body>
+    {% include "core/includes/header.html" %}
+    <div class="container pt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="section-card">
+                    <div class="section-title">🔎 كشف الطلاب المستحقين للفرصة الثانية لكل امتحان</div>
+                    <form method="get" class="row gx-2 gy-2 align-items-end mb-4">
+                        <div class="col-md-6">
+                            <label class="fw-bold mb-1">الوحدة الدراسية:</label>
+                            <select name="unit" class="form-select" required>
+                                <option value="">اختر الوحدة</option>
+                                {% for unit in units %}
+                                <option value="{{ unit.id }}"
+                                    {% if unit.id|stringformat:"s" == selected_unit %}selected{% endif %}>
+                                    {{ unit.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="fw-bold mb-1">الفصل الدراسي:</label>
+                            <select name="classroom" class="form-select" required>
+                                <option value="">اختر الفصل</option>
+                                {% for c in classrooms %}
+                                <option value="{{ c.id }}"
+                                    {% if c.id|stringformat:"s" == selected_classroom %}selected{% endif %}>
+                                    {{ c.name }} ({{ c.year }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100"
+                                style="margin-top: 29px;">استعراض</button>
+                        </div>
+                    </form>
+                    <hr>
+                    {% if selected_unit and selected_classroom %}
+
+                    {% if exams %}
+                    {% for exam, students in results_by_exam.items %}
+                    <div class="exam-card">
+                        <div class="exam-title">
+                            رقم الامتحان: {{ exam.serial_number }} |
+                            نوع الامتحان: {{ exam.get_exam_type_display }} |
+                            التاريخ: {{ exam.date|date:'Y-m-d' }} |
+                            الفرصة الأولى
+                        </div>
+                        <table class="table table-bordered table-sm my-2">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>اسم الطالب</th>
+                                    <th>الكود</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in students %}
+                                <tr>
+                                    <td>{{ s.name }}</td>
+                                    <td>{{ s.code }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="2" class="text-center text-danger">
+                                        لا يوجد طلاب مستحقين في هذا الامتحان.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="alert alert-info text-center">
+                        لا توجد امتحانات متاحة في هذه الوحدة وهذا الفصل.
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="row mt-5">
+            <div class="col text-center text-muted">
+                © 2025 فريق الجدارات
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
